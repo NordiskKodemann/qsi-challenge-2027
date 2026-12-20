@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; media-src 'self' https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>QSI Fitness Challenge 2027</title>
+  <meta name="description" content="777 crunches · 777 squats · 777 pushups – every week, for 100 days">
+  <meta name="theme-color" content="#070b1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="QSI 2027">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="top">
+    <img src="icons/logo.png" alt="QSI logo" class="logo" width="56" height="56">
+    <div>
+      <h1>QSI Fitness Challenge 2027</h1>
+      <p class="subtitle">777 crunches · 777 squats · 777 pushups – every week, for 100 days</p>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>Demo mode — data is stored only in this browser.</div>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav id="tabs" class="tabs" hidden>
+    <button data-tab="today" class="active"><span class="ti">⚡</span>Today</button>
+    <button data-tab="history"><span class="ti">📅</span>History</button>
+    <button data-tab="group"><span class="ti">🌌</span>QSI</button>
+    <button data-tab="profile"><span class="ti">👤</span>Profile</button>
+  </nav>
+
+  <dialog id="add-dialog" class="sheet">
+    <form method="dialog" id="add-form">
+      <h2 id="add-title">Add reps</h2>
+      <label>How many?
+        <input id="add-reps" type="number" inputmode="numeric" min="1" max="1000" required>
+      </label>
+      <div class="chips" id="add-chips"></div>
+      <label>Variant (optional)
+        <select id="add-variant"></select>
+      </label>
+      <label>Date
+        <select id="add-date"></select>
+      </label>
+      <div class="row">
+        <button type="button" class="btn ghost" id="add-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="add-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="day-dialog" class="sheet">
+    <form method="dialog" id="day-form">
+      <h2>Correct a day</h2>
+      <p class="muted small">Set the right total for <b id="day-label"></b>. It replaces what was logged that day.</p>
+      <label>Day
+        <input id="day-date" type="date" required>
+      </label>
+      <div id="day-fields"></div>
+      <div class="row">
+        <button type="button" class="btn ghost" id="day-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="celebrate" class="celebrate-overlay" role="dialog" aria-modal="true" aria-label="Goals achieved" hidden></div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
