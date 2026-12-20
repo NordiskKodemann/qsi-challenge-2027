@@ -633,14 +633,33 @@ async function showCelebration(w, forcedN) {
     const m = media[(turn - 1) % media.length];
     const stage = $("#cel-stage");
     if (m.video) {
-      // Plays once and stops on the last frame (the big finish). Tap to watch again.
-      stage.innerHTML = `<video src="${esc(m.url)}" autoplay muted playsinline preload="auto" aria-label="${c.name} celebrating"></video>
+      // Plays once with sound and stops on the last frame (the big finish). Tap to watch again.
+      // Phones may block sound until the user taps — then it starts muted with a "Tap for sound" button.
+      stage.innerHTML = `<video src="${esc(m.url)}" playsinline preload="auto" aria-label="${c.name} celebrating"></video>
+        <button type="button" class="cel-sound" aria-label="Sound"></button>
         <button type="button" class="cel-replay" hidden>↻ Replay</button>`;
-      const v = stage.querySelector("video"), rb = stage.querySelector(".cel-replay");
-      const replay = () => { rb.hidden = true; v.currentTime = 0; v.play().catch(() => {}); };
+      const v = stage.querySelector("video"), rb = stage.querySelector(".cel-replay"), sb = stage.querySelector(".cel-sound");
+      const showSound = () => {
+        sb.textContent = v.muted ? "🔇 Tap for sound" : "🔊";
+        sb.classList.toggle("off", v.muted);
+      };
+      const start = (muted) => {
+        v.muted = muted; v.currentTime = 0; rb.hidden = true; showSound();
+        return v.play();
+      };
+      const replay = () => start(v.muted).catch(() => (rb.hidden = false));
+      sb.onclick = () => {
+        const turnOn = v.muted;
+        localStorage.setItem("qsi-sound", turnOn ? "on" : "off");
+        if (turnOn) start(false).catch(() => {});   // restart so the sound is heard from the beginning
+        else { v.muted = true; showSound(); }
+      };
       v.onended = () => (rb.hidden = false);
       v.onclick = replay; rb.onclick = replay;
-      v.play().catch(() => (rb.hidden = false));
+      const wantSound = localStorage.getItem("qsi-sound") !== "off";
+      (wantSound ? start(false) : Promise.reject())
+        .catch(() => start(true))
+        .catch(() => (rb.hidden = false));
     } else {
       stage.innerHTML = `<img src="${esc(m.url)}" alt="${c.name} celebrating">`;
     }

@@ -1,6 +1,6 @@
 // Service worker: makes the app installable and loads the app shell offline.
 // Network-first for our own files (so updates show up right away), never touches Supabase traffic.
-const CACHE = "qsi-2027-v5";
+const CACHE = "qsi-2027-v6";
 const SHELL = ["./", "index.html", "css/app.css", "js/app.js", "js/config.js", "js/vendor/supabase.js",
   "manifest.webmanifest", "icons/logo.png", "icons/icon-192.png"];
 

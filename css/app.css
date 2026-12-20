@@ -213,3 +213,9 @@ input[type="date"] { color-scheme: dark; }
   position: absolute; right: 10px; bottom: 10px; border: 0; border-radius: 20px; padding: 7px 13px;
   background: rgba(7,11,30,.75); color: #fff; font-weight: 600; font-size: .85rem;
 }
+.cel-sound {
+  position: absolute; right: 10px; top: 10px; border: 0; border-radius: 20px; padding: 7px 12px;
+  background: rgba(7,11,30,.75); color: #fff; font-weight: 600; font-size: .85rem;
+}
+.cel-sound.off { background: #fbbf24; color: #1a1030; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
