@@ -340,7 +340,7 @@ function photoCard(s) {
   if (s.ph === "before" || d <= 2) msg = "<b>Day 1 photo:</b> take a “before” picture of yourself before you start.";
   else if (d >= 99) msg = "<b>Day 100 photo:</b> take your “after” picture — and compare with Day 1!";
   if (!msg) return "";
-  return `<section class="card photo small">📸 ${msg}<br><span class="muted">Keep it on your phone — photos are never uploaded to this app. Sharing in the QSI topic is up to you 💙</span></section>`;
+  return `<section class="card photo small">📸 ${msg}<br><span class="muted">Keep it on your phone — photos are never uploaded to this app. Sharing it in the QSI global chat is up to you 💙</span></section>`;
 }
 
 function exerciseCard(ex, s) {
@@ -447,7 +447,7 @@ async function renderGroup() {
   const goalAll = (g?.members || 0) * TOTAL_GOAL;
   view.innerHTML = `
     <section class="card">
-      <h2>🌌 QSI together</h2>
+      <h2>🌌 QSI: Stronger Together - United in Motion</h2>
       <p class="muted small">${fmt(g?.members)} member${g?.members == 1 ? "" : "s"} · all reps from Jan 1, 2027</p>
       <div class="totals3">${EXERCISES.map((e) => `<div class="c-${e.key}"><div class="n">${fmt(g?.[e.key])}</div>
         <div class="l"><span class="dot"></span> ${e.name}${goalAll ? `<br>${pct(g?.[e.key], goalAll)}% of ${fmt(goalAll)}` : ""}</div></div>`).join("")}</div>

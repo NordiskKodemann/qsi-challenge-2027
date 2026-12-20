@@ -83,7 +83,7 @@ Nye klipp senere: bare last opp `emily-5.mp4` osv.
 - **Ingen passord**: innlogging med engangskode på e-post.
 - **Row Level Security**: hver bruker kan bare lese/endre sine egne reps — håndheves i databasen.
 - **Invitasjonskode** kreves for å bli medlem; uten profil kan man ikke registrere noe.
-- **Ingen ledertavle**: appen er et personlig verktøy. «QSI together» viser kun gruppens samlede, anonyme summer.
+- **Ingen ledertavle**: appen er et personlig verktøy. «QSI: Stronger Together - United in Motion» viser kun gruppens samlede, anonyme summer.
 - **Ingen bilder lastes opp** — før/etter-bildene blir på brukerens egen telefon.
 - Streng Content-Security-Policy, ingen eksterne scripts, all tekst fra brukere escapes.
 - Brukere kan selv rette tallene for en dag (✏️ *Correct a day's numbers*) og slette kontoen sin.
