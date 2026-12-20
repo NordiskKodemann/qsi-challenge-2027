@@ -55,7 +55,9 @@ function weekGoal(w) {
   return (dayDiff(from, to) + 1) * DAILY;
 }
 
-const isDemo = !(window.QSI_CONFIG && window.QSI_CONFIG.SUPABASE_URL && window.QSI_CONFIG.SUPABASE_KEY);
+// Demo mode: no Supabase config, or ?demo=1 on your own PC (localhost only — never on the live site)
+const isDemo = !(window.QSI_CONFIG && window.QSI_CONFIG.SUPABASE_URL && window.QSI_CONFIG.SUPABASE_KEY) ||
+  (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("demo"));
 
 function today() {
   // In demo mode you can simulate a date: index.html?today=2027-02-14
@@ -388,7 +390,10 @@ function renderToday() {
   const s = stats();
   const todays = state.entries.filter((r) => r.done_on === s.t).slice().reverse();
   const done = s.ph !== "before" && weekComplete(s.w);
-  view.innerHTML = phaseCard(s) + (done ? `<button class="btn trophy block" data-action="celebrate" data-week="${s.w}">🏆 Week ${s.w} goals achieved — celebrate again!</button>` : "") +
+  const demoPreview = isDemo ? `<section class="card small"><b>🎬 Demo: preview the Goals Achieved page</b>
+    <div class="chips" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
+      `<button type="button" data-action="preview" data-n="${n}">${n} ${n % 2 ? "Emily" : "Marttin"}</button>`).join("")}</div></section>` : "";
+  view.innerHTML = demoPreview + phaseCard(s) + (done ? `<button class="btn trophy block" data-action="celebrate" data-week="${s.w}">🏆 Week ${s.w} goals achieved — celebrate again!</button>` : "") +
     photoCard(s) + EXERCISES.map((e) => exerciseCard(e, s)).join("") +
     (s.ph === "after" ? "" : `<section class="card"><h2>Today's log</h2>
       ${todays.length ? todays.map((r) => entryRow(r)).join("") : '<p class="muted small">Nothing yet today — tap +5, +10, +25 or + … above.</p>'}
@@ -596,8 +601,9 @@ function maybeCelebrate(day) {
   }
 }
 
-async function showCelebration(w) {
-  const { who, turn } = celebrantFor(w);
+async function showCelebration(w, forcedN) {
+  // forcedN (demo preview only): pretend this is the user's Nth achieved week
+  const { who, turn } = forcedN ? { who: forcedN % 2 ? "emily" : "marttin", turn: Math.ceil(forcedN / 2) } : celebrantFor(w);
   const c = CHARACTERS[who];
   const [a, b] = weekRange(w), g = weekGoal(w);
   const t = sumBy((r) => r.done_on >= a && r.done_on <= b);
@@ -720,6 +726,7 @@ view.addEventListener("click", (ev) => {
   if (b.dataset.editday) return openDayDialog(b.dataset.editday);
   const a = b.dataset.action;
   if (a === "celebrate") return showCelebration(Number(b.dataset.week));
+  if (a === "preview") return showCelebration(Math.max(1, weekNum(today())), Number(b.dataset.n));
   if (a === "signout") return guard(async () => { await api.signOut(); location.reload(); });
   if (a === "delete") {
     if (confirm("Delete your account and ALL your reps permanently? This cannot be undone.") &&
