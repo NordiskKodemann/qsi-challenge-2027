@@ -106,6 +106,7 @@ end;
 $$;
 
 -- Group totals (everyone, anonymous sums) — only for members.
+-- Fair share: each person counts for at most 111 reps per day per exercise.
 create or replace function public.group_stats()
 returns table (members bigint, crunch bigint, squat bigint, pushup bigint)
 language plpgsql
@@ -121,11 +122,15 @@ begin
   return query
     select
       (select count(*) from public.profiles),
-      coalesce(sum(e.reps) filter (where e.exercise = 'crunch'), 0)::bigint,
-      coalesce(sum(e.reps) filter (where e.exercise = 'squat'),  0)::bigint,
-      coalesce(sum(e.reps) filter (where e.exercise = 'pushup'), 0)::bigint
-    from public.entries e
-    where e.done_on >= date '2027-01-01';
+      coalesce(sum(d.reps) filter (where d.exercise = 'crunch'), 0)::bigint,
+      coalesce(sum(d.reps) filter (where d.exercise = 'squat'),  0)::bigint,
+      coalesce(sum(d.reps) filter (where d.exercise = 'pushup'), 0)::bigint
+    from (
+      select e.exercise, least(sum(e.reps), 111) as reps
+      from public.entries e
+      where e.done_on >= date '2027-01-01'
+      group by e.user_id, e.done_on, e.exercise
+    ) d;
 end;
 $$;
 

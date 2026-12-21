@@ -151,7 +151,13 @@ function makeDemoApi() {
     },
     async deleteEntry(id) { const s = load(); s.entries = s.entries.filter((r) => r.id !== id); save(s); },
     async groupStats() {
-      const t = sums(load().entries, (r) => r.done_on >= START);
+      // Same rule as group_stats() in Supabase: max 111 per person, per day, per exercise
+      const perDay = {}, t = { crunch: 0, squat: 0, pushup: 0 };
+      for (const r of load().entries) if (r.done_on >= START) {
+        const id = `${r.exercise}|${r.done_on}`;
+        perDay[id] = (perDay[id] || 0) + r.reps;
+      }
+      for (const id in perDay) t[id.split("|")[0]] += Math.min(perDay[id], DAILY);
       return { members: 3, crunch: t.crunch + 4210, squat: t.squat + 3980, pushup: t.pushup + 2875 };
     },
     async setDayTotal(day, exercise, reps, variant) {
@@ -367,9 +373,7 @@ function exerciseCard(ex, s) {
         ${rows}
       </div>
       ${s.ph === "after" ? "" : `<div class="quick">
-        <button data-add="${k}" data-n="5">+5</button>
-        <button data-add="${k}" data-n="10">+10</button>
-        <button data-add="${k}" data-n="25">+25</button>
+        ${[100, 50, 25, 10, 5].map((n) => `<button data-add="${k}" data-n="${n}">+${n}</button>`).join("")}
         <button data-more="${k}" class="more">+ …</button>
       </div>`}
     </div>
@@ -397,7 +401,7 @@ function renderToday() {
   view.innerHTML = demoPreview + phaseCard(s) + (done ? `<button class="btn trophy block" data-action="celebrate" data-week="${s.w}">🏆 Week ${s.w} goals achieved — celebrate again!</button>` : "") +
     photoCard(s) + EXERCISES.map((e) => exerciseCard(e, s)).join("") +
     (s.ph === "after" ? "" : `<section class="card"><h2>Today's log</h2>
-      ${todays.length ? todays.map((r) => entryRow(r)).join("") : '<p class="muted small">Nothing yet today — tap +5, +10, +25 or + … above.</p>'}
+      ${todays.length ? todays.map((r) => entryRow(r)).join("") : '<p class="muted small">Nothing yet today — tap a + button above.</p>'}
       <button class="btn ghost block" style="margin-top:12px" data-editday="${s.t}">✏️ Correct a day's numbers</button>
     </section>`);
 }
@@ -454,10 +458,10 @@ async function renderGroup() {
   view.innerHTML = `
     <section class="card">
       <h2>🌌 QSI: Stronger Together - United in Motion</h2>
-      <p class="muted small">${fmt(g?.members)} member${g?.members == 1 ? "" : "s"} · all reps from Jan 1, 2027</p>
+      <p class="muted small">${fmt(g?.members)} member${g?.members == 1 ? "" : "s"} · reps from Jan 1, 2027</p>
       <div class="totals3">${EXERCISES.map((e) => `<div class="c-${e.key}"><div class="n">${fmt(g?.[e.key])}</div>
         <div class="l"><span class="dot"></span> ${e.name}${goalAll ? `<br>${pct(g?.[e.key], goalAll)}% of ${fmt(goalAll)}` : ""}</div></div>`).join("")}</div>
-      <p class="muted small" style="margin-bottom:0">Everyone's reps added together — no names, no individual numbers. Training hard both individually and in unison 💪</p>
+      <p class="muted small" style="margin-bottom:0">Everyone's reps added together — no names, no individual numbers. To keep it fair, up to ${DAILY} reps per person, per day, per exercise count here. Your own totals always show everything you do. Training hard both individually and in unison 💪</p>
     </section>`;
 }
 
