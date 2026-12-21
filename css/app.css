@@ -219,3 +219,22 @@ input[type="date"] { color-scheme: dark; }
 }
 .cel-sound.off { background: #fbbf24; color: #1a1030; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* "How to" exercise guide */
+.ex h3 { flex-wrap: wrap; }
+.howto-btn {
+  margin-left: auto; border: 1px solid var(--card-border); background: rgba(255,255,255,.06); color: var(--c);
+  border-radius: 20px; padding: 3px 9px; font-size: .74rem; font-weight: 600; white-space: nowrap;
+}
+dialog.sheet.howto { max-height: 88vh; overflow-y: auto; }
+dialog.howto h2 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.howto-fig {
+  display: block; width: 100%; max-height: 170px; margin: 4px 0 8px;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255,255,255,.06), transparent 70%); border-radius: 14px;
+}
+.howto-fig .floor { stroke: rgba(160,180,255,.35); stroke-width: 1.5; }
+.howto-fig .limbs { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--c)); }
+.howto-fig .headc { fill: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+dialog.howto ol { padding-left: 20px; margin: 0 0 10px; font-size: .92rem; line-height: 1.45; }
+dialog.howto ol li { margin-bottom: 4px; }
+.chips button .dot { width: 8px; height: 8px; }
