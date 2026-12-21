@@ -151,13 +151,13 @@ function makeDemoApi() {
     },
     async deleteEntry(id) { const s = load(); s.entries = s.entries.filter((r) => r.id !== id); save(s); },
     async groupStats() {
-      // Same rule as group_stats() in Supabase: max 111 per person, per day, per exercise
-      const perDay = {}, t = { crunch: 0, squat: 0, pushup: 0 };
+      // Same rule as group_stats() in Supabase: max 777 per person, per week, per exercise (222 in the 2-day last week)
+      const perWeek = {}, t = { crunch: 0, squat: 0, pushup: 0 };
       for (const r of load().entries) if (r.done_on >= START) {
-        const id = `${r.exercise}|${r.done_on}`;
-        perDay[id] = (perDay[id] || 0) + r.reps;
+        const id = `${r.exercise}|${weekNum(r.done_on)}`;
+        perWeek[id] = (perWeek[id] || 0) + r.reps;
       }
-      for (const id in perDay) t[id.split("|")[0]] += Math.min(perDay[id], DAILY);
+      for (const id in perWeek) { const [ex, w] = id.split("|"); t[ex] += Math.min(perWeek[id], weekGoal(Number(w))); }
       return { members: 3, crunch: t.crunch + 4210, squat: t.squat + 3980, pushup: t.pushup + 2875 };
     },
     async setDayTotal(day, exercise, reps, variant) {
@@ -461,7 +461,7 @@ async function renderGroup() {
       <p class="muted small">${fmt(g?.members)} member${g?.members == 1 ? "" : "s"} · reps from Jan 1, 2027</p>
       <div class="totals3">${EXERCISES.map((e) => `<div class="c-${e.key}"><div class="n">${fmt(g?.[e.key])}</div>
         <div class="l"><span class="dot"></span> ${e.name}${goalAll ? `<br>${pct(g?.[e.key], goalAll)}% of ${fmt(goalAll)}` : ""}</div></div>`).join("")}</div>
-      <p class="muted small" style="margin-bottom:0">Everyone's reps added together — no names, no individual numbers. To keep it fair, up to ${DAILY} reps per person, per day, per exercise count here. Your own totals always show everything you do. Training hard both individually and in unison 💪</p>
+      <p class="muted small" style="margin-bottom:0">Everyone's reps added together — no names, no individual numbers. To keep it fair, up to ${WEEKLY} reps per person, per week (Friday to Thursday), per exercise count here — so you can still make up for a missed day. Your own totals always show everything you do. Training hard both individually and in unison 💪</p>
     </section>`;
 }
 

@@ -106,7 +106,8 @@ end;
 $$;
 
 -- Group totals (everyone, anonymous sums) — only for members.
--- Fair share: each person counts for at most 111 reps per day per exercise.
+-- Fair share: each person counts for at most 777 reps per week per exercise.
+-- Weeks run Friday to Thursday from Jan 1; the last week (index 14, Apr 9-10) is 2 days = 222.
 create or replace function public.group_stats()
 returns table (members bigint, crunch bigint, squat bigint, pushup bigint)
 language plpgsql
@@ -126,10 +127,11 @@ begin
       coalesce(sum(d.reps) filter (where d.exercise = 'squat'),  0)::bigint,
       coalesce(sum(d.reps) filter (where d.exercise = 'pushup'), 0)::bigint
     from (
-      select e.exercise, least(sum(e.reps), 111) as reps
+      select e.exercise,
+             least(sum(e.reps), case when (e.done_on - date '2027-01-01') / 7 >= 14 then 222 else 777 end) as reps
       from public.entries e
       where e.done_on >= date '2027-01-01'
-      group by e.user_id, e.done_on, e.exercise
+      group by e.user_id, (e.done_on - date '2027-01-01') / 7, e.exercise
     ) d;
 end;
 $$;
