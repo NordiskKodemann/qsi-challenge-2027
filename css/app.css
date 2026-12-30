@@ -248,3 +248,17 @@ dialog.howto h2 { margin-bottom: 8px; }
 .howto-mine { color: var(--good); font-weight: 600; text-align: center; margin: 0 0 10px; }
 .howto-use { padding: 9px 16px; margin-bottom: 10px; font-size: .92rem; }
 .ex .stat .ver { text-align: right; color: var(--c); }
+
+/* My weight (History page) */
+.w-sum .n { font-size: 1.1rem; white-space: nowrap; }
+.w-sum.st .n { font-size: .92rem; line-height: 1.6; }
+.w-units button { padding: 6px 11px; font-size: .82rem; }
+.w-units button[aria-pressed="true"] { border-color: #8ea6ff; color: #c3cfff; font-weight: 700; }
+.w-read { margin: 14px 0 2px; text-align: center; }
+.w-chart { display: block; width: 100%; touch-action: pan-y; }
+.w-chart text { fill: var(--muted); font-size: 11px; }
+.w-chart .wg { stroke: rgba(160,180,255,.14); }
+.w-chart .wx { stroke: rgba(200,212,255,.4); }
+.w-chart polyline { fill: none; stroke: #8ea6ff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.w-chart circle { fill: #8ea6ff; stroke: #111a3d; stroke-width: 1.5; }
+.w-chart circle.on { fill: #fff; r: 5px; }

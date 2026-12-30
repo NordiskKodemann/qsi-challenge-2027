@@ -410,7 +410,9 @@ function renderToday() {
 function renderHistory() {
   const s = stats();
   let body = "";
-  if (state.histMode === "weeks") {
+  if (state.histMode === "weight") {
+    body = weightHtml(); // weight.js — stays on this phone
+  } else if (state.histMode === "weeks") {
     const lastW = s.ph === "before" ? 0 : Math.min(s.w, LAST_WEEK);
     let rows = "";
     for (let w = lastW; w >= 1; w--) {
@@ -448,7 +450,9 @@ function renderHistory() {
   view.innerHTML = `<div class="seg">
       <button data-hist="weeks" class="${state.histMode === "weeks" ? "on" : ""}">Weeks</button>
       <button data-hist="log" class="${state.histMode === "log" ? "on" : ""}">Log</button>
+      <button data-hist="weight" class="${state.histMode === "weight" ? "on" : ""}">Weight</button>
     </div>` + body;
+  if (state.histMode === "weight") wireChart(loadWeight());
 }
 
 async function renderGroup() {
@@ -500,7 +504,7 @@ function renderProfile() {
         <button class="btn ghost" data-action="signout">Sign out</button>
         <button class="btn danger" data-action="delete">Delete account</button>
       </div>
-      <p class="muted small">Your reps are only visible to you. The group only sees everyone's reps added together.</p>
+      <p class="muted small">Your reps are only visible to you. The group only sees everyone's reps added together. If you use the Weight page (under History), your weight stays on this phone only.</p>
     </section>`;
   $("#f-name").onsubmit = (ev) => {
     ev.preventDefault();
@@ -794,6 +798,7 @@ function openDayDialog(day) {
 view.addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
+  if (weightClick(b)) return;
   if (b.dataset.add) return addEntry(b.dataset.add, b.dataset.n);
   if (b.dataset.more) return openAddDialog(b.dataset.more);
   if (b.dataset.del) { if (confirm("Delete this entry?")) deleteEntry(Number(b.dataset.del)); return; }
@@ -805,9 +810,9 @@ view.addEventListener("click", (ev) => {
   if (a === "preview") return showCelebration(Math.max(1, weekNum(today())), Number(b.dataset.n));
   if (a === "signout") return guard(async () => { await api.signOut(); location.reload(); });
   if (a === "delete") {
-    if (confirm("Delete your account and ALL your reps permanently? This cannot be undone.") &&
+    if (confirm("Delete your account and ALL your reps permanently (and any weights saved on this phone)? This cannot be undone.") &&
         prompt('Type DELETE to confirm') === "DELETE") {
-      return guard(async () => { await api.deleteAccount(); location.reload(); });
+      return guard(async () => { await api.deleteAccount(); clearWeight(); location.reload(); });
     }
   }
 });

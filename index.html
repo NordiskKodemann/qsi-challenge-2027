@@ -75,6 +75,29 @@
     </form>
   </dialog>
 
+  <dialog id="weight-dialog" class="sheet">
+    <form method="dialog" id="weight-form" autocomplete="off">
+      <h2 id="weight-title">Add weight</h2>
+      <div class="row" style="margin-top:0">
+        <label><span id="weight-main-label">Weight</span>
+          <input id="weight-main" type="text" inputmode="decimal" maxlength="6" required>
+        </label>
+        <label id="weight-lb-row" hidden>Pounds (lb)
+          <input id="weight-lb" type="text" inputmode="decimal" maxlength="5" placeholder="0">
+        </label>
+      </div>
+      <label>Date
+        <input id="weight-date" type="date" required>
+      </label>
+      <p class="err" id="weight-err" role="alert"></p>
+      <p class="muted small">🔒 Saved only on this phone.</p>
+      <div class="row">
+        <button type="button" class="btn ghost" id="weight-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="howto-dialog" class="sheet howto">
     <form method="dialog">
       <div id="howto-body"></div>
@@ -89,6 +112,7 @@
   <script src="js/vendor/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/guide.js"></script>
+  <script src="js/weight.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
