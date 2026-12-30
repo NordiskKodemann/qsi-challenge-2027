@@ -15,9 +15,9 @@ const LAST_WEEK = Math.ceil(DAYS / 7); // 15 (week 15 = Apr 9–10)
 
 const EXERCISES = [
   { key: "crunch", name: "Crunches", one: "crunch",
-    variants: ["Crunch", "Sit-up", "Bed lift (no hands)", "Incline sit-up", "Russian twists", "Bicycle kicks", "Weighted", "Obliques"] },
+    variants: ["Crunch", "Seated crunch", "Standing crunch", "Bed lift (no hands)", "Bird dog", "Sit-up", "Incline sit-up", "Russian twists", "Bicycle kicks", "Weighted", "Obliques"] },
   { key: "squat", name: "Squats", one: "squat",
-    variants: ["Air squat", "Chair / toilet squat", "Glute squeezes", "Thigh squeezes", "Toes / incline", "Bulgarian split squat", "Sumo squat", "Weighted", "Pulses / slow", "Star jumps"] },
+    variants: ["Air squat", "Seated leg lift", "Chair / toilet squat", "Supported squat", "Glute squeezes", "Thigh squeezes", "Toes / incline", "Bulgarian split squat", "Sumo squat", "Weighted", "Pulses / slow", "Star jumps"] },
   { key: "pushup", name: "Pushups", one: "pushup",
     variants: ["Wall", "Table / counter", "Knee", "Floor", "Wheelchair push-up", "Feet up (decline)", "Clap", "One-handed", "Handstand", "Dive bomber"] },
 ];
@@ -371,6 +371,7 @@ function exerciseCard(ex, s) {
         <h3><span class="dot"></span>${ex.name} ${doneWeek ? '<span class="done">✓ week done</span>' : ""}
           <button type="button" class="howto-btn" data-howto="${k}" aria-label="How to do ${ex.name.toLowerCase()}">ⓘ How to</button></h3>
         ${rows}
+        ${s.ph !== "after" && lastVariant(k) ? `<div class="stat"><span>Version</span><b class="ver">${esc(lastVariant(k))}</b></div>` : ""}
       </div>
       ${s.ph === "after" ? "" : `<div class="quick">
         ${[100, 50, 25, 10, 5].map((n) => `<button data-add="${k}" data-n="${n}">+${n}</button>`).join("")}
@@ -482,11 +483,16 @@ function renderProfile() {
     <section class="card small">
       <h2>📜 The challenge</h2>
       <p>777 crunches, 777 squats and 777 pushups every week (111 a day) from January 1 to April 10, 2027. Split it up however you like — make up on another day if needed.</p>
-      <p>“Crunch”, “squat” and “pushup” are in quotes on purpose: use the version that is challenging but safe for <i>you</i> (wall or table pushups, chair squats, bed crunches…), and make it a little harder as you get stronger. Pick the variant with the <b>+ …</b> button on the Today page.</p>
+      <p>“Crunch”, “squat” and “pushup” are in quotes on purpose: use the version that is challenging but safe for <i>you</i> (wall or table pushups, chair squats, bed crunches…), and make it a little harder as you get stronger. Choose your version in the guide below, or with the <b>+ …</b> button on the Today page.</p>
       <p><b>How to do them:</b></p>
       <div class="chips">${EXERCISES.map((e) => `<button type="button" class="c-${e.key}" data-howto="${e.key}"><span class="dot"></span> ${e.name}</button>`).join("")}</div>
       <p class="muted" style="margin-top:6px">Tap <b>ⓘ How to</b> on each exercise card for the same guide.</p>
       <p style="margin-bottom:0">Self-care is part of self-love 💙</p>
+    </section>
+    <section class="card small">
+      <h2>🧘 Warm-up &amp; mobility</h2>
+      <p>Optional gentle moves before or after your reps. They don't count as reps — they just feel good.</p>
+      <div class="chips">${MOBILITY.map((m, i) => `<button type="button" data-howto="mobility" data-n="${i}">${esc(m.label)}</button>`).join("")}</div>
     </section>
     <section class="card">
       <h2>Your data</h2>
@@ -533,107 +539,39 @@ async function deleteEntry(id, silent = false) {
 }
 
 // ---------------------------------------------------------------------------
-// "How to" exercise guide: animated stick figures (side view) + short steps
+// "How to" exercise guide (texts and figures live in guide.js)
 // ---------------------------------------------------------------------------
-// Each pose is a set of joints; the figure eases back and forth between pose A and B.
-const HOWTO = {
-  crunch: {
-    poses: [
-      { head: [41, 100], neck: [52, 104], hip: [86, 104], knee: [104, 84], ankle: [118, 104], toe: [128, 106], elbow: [64, 96], hand: [72, 102] },
-      { head: [49, 78], neck: [56.6, 87], hip: [86, 104], knee: [104, 84], ankle: [118, 104], toe: [128, 106], elbow: [70.9, 86.1], hand: [74.9, 95.3] },
-    ],
-    steps: [
-      "Lie on your back, knees bent, feet flat on the floor.",
-      "Cross your arms over your chest (or hands lightly at your ears — never pull on your neck).",
-      "Breathe out and tighten your belly to lift your shoulder blades off the floor.",
-      "Pause, then lower slowly. Your lower back stays on the floor.",
-    ],
-    easier: "Bed lift, or just lift your head and shoulders a little.",
-    harder: "Sit-ups, bicycle kicks, Russian twists, weighted.",
-    tip: "Look up at the ceiling and keep a fist of space between chin and chest.",
-  },
-  squat: {
-    poses: [
-      { head: [100, 14], neck: [100, 24], hip: [99, 56], knee: [101, 82], ankle: [100, 106], toe: [114, 106], elbow: [101, 39], hand: [102, 53] },
-      { head: [112.7, 47.8], neck: [107, 56], hip: [89, 82], knee: [114, 86], ankle: [100, 106], toe: [114, 106], elbow: [122, 57], hand: [136, 57] },
-    ],
-    steps: [
-      "Stand with your feet shoulder-width apart, toes pointing slightly out.",
-      "Push your hips back and bend your knees, as if sitting down on a chair.",
-      "Keep your chest up, heels on the floor and knees in line with your toes.",
-      "Go as low as feels good, then press through your heels to stand up.",
-    ],
-    easier: "Chair / toilet squat — sit down lightly and stand up again.",
-    harder: "Sumo squat, Bulgarian split squat, slow pulses, weighted, star jumps.",
-    tip: "Reaching your arms forward helps you balance.",
-  },
-  pushup: {
-    poses: [
-      { head: [138.5, 74.7], neck: [128, 78], hip: [88, 90.7], knee: [64, 98.4], ankle: [40, 106], toe: [36, 108], elbow: [128, 93], hand: [128, 108] },
-      { head: [139, 99.3], neck: [128, 100], hip: [88, 102.7], knee: [64, 104.4], ankle: [40, 106], toe: [36, 108], elbow: [113.5, 104], hand: [128, 108] },
-    ],
-    steps: [
-      "Hands on the floor, a little wider than your shoulders.",
-      "Make your body one straight line from head to heels — tighten belly and bottom.",
-      "Bend your elbows (angled about 45° from your body) and lower your chest toward the floor.",
-      "Push back up until your arms are straight.",
-    ],
-    easier: "Wall, table / counter or knee pushups — keep the same straight line.",
-    harder: "Feet up (decline), clap, dive bomber.",
-    tip: "Breathe out on the way up.",
-  },
-};
-
-function figurePaths(p) {
-  const P = (j) => p[j].map((v) => v.toFixed(1)).join(" ");
-  return {
-    body: `M${P("toe")} L${P("ankle")} L${P("knee")} L${P("hip")} L${P("neck")} M${P("neck")} L${P("elbow")} L${P("hand")}`,
-    head: p.head,
-  };
-}
-
-let howtoAnim = 0;
-function openHowto(k) {
-  const ex = EX[k], h = HOWTO[k], dlg = $("#howto-dialog");
+let stopFigure = () => {};
+// k = "crunch" | "squat" | "pushup" | "mobility"; n = which version / move to show
+function openHowto(k, n) {
+  const mob = k === "mobility", list = mob ? MOBILITY : HOWTO[k], dlg = $("#howto-dialog");
+  const mine = mob ? "" : lastVariant(k);
+  if (n === undefined) n = Math.max(0, list.findIndex((v) => v.variant === mine)); // start on the version you use
+  const h = list[n], name = mob ? "Warm-up & mobility" : `How to do ${EX[k].name.toLowerCase()}`;
   $("#howto-body").innerHTML = `
-    <h2><span class="dot"></span> How to do ${ex.name.toLowerCase()}</h2>
-    <svg class="howto-fig" viewBox="20 4 160 108" role="img" aria-label="Animated stick figure doing ${ex.name.toLowerCase()}">
-      <line x1="20" y1="109.5" x2="180" y2="109.5" class="floor"/>
-      <path class="limbs"/><circle r="8" class="headc"/>
-    </svg>
+    <h2><span class="dot"></span> ${name}</h2>
+    ${mob ? "" : '<p class="muted small howto-lead">Pick the version that suits you — they all count the same:</p>'}
+    <div class="chips howto-tabs">${list.map((v, i) => `<button type="button" data-n="${i}" aria-pressed="${i === n}">${v.variant && v.variant === mine ? "✓ " : ""}${esc(v.label)}</button>`).join("")}</div>
+    ${FIGURE_SVG(h, esc(h.variant || h.label))}
+    ${mob ? "" : h.variant === mine ? `<p class="small howto-mine">✓ Your + buttons log this version.</p>`
+      : `<button type="button" class="btn ghost block howto-use">Use this version</button>`}
     <ol>${h.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <p class="small"><b>💡 Tip:</b> ${esc(h.tip)}</p>
-    <p class="small"><b>🟢 Easier:</b> ${esc(h.easier)}<br><b>🔥 Harder:</b> ${esc(h.harder)}</p>
-    <p class="muted small" style="margin-bottom:0">Move slowly and with control. Stop if anything hurts, and check with a doctor if you have an injury or health concerns 💙</p>`;
+    ${h.harder ? `<p class="small"><b>🔥 Harder:</b> ${esc(h.harder)}</p>` : ""}
+    ${mob ? '<p class="muted small">These moves are a bonus for your body — they are not logged as reps.</p>' : ""}
+    <p class="muted small">${h.prop && h.prop !== "wall" ? "Use sturdy furniture that cannot slide. " : ""}Keep breathing, and stop if anything hurts. If you have an injury, osteoporosis, heart problems, recent surgery or other health concerns, ask a doctor or physiotherapist which version is right for you 💙</p>`;
   dlg.className = `sheet howto c-${k}`;
-  const path = dlg.querySelector(".limbs"), head = dlg.querySelector(".headc");
-  const [A, B] = h.poses;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const draw = (t) => {
-    const p = {};
-    for (const j in A) p[j] = [A[j][0] + (B[j][0] - A[j][0]) * t, A[j][1] + (B[j][1] - A[j][1]) * t];
-    const f = figurePaths(p);
-    path.setAttribute("d", f.body);
-    head.setAttribute("cx", f.head[0].toFixed(1)); head.setAttribute("cy", f.head[1].toFixed(1));
-  };
-  const CYCLE = 3200; // ms for down + up, with a short pause at each end
-  const frame = (now) => {
-    const ph = (now % CYCLE) / CYCLE;                       // 0..1
-    let t = ph < 0.5 ? ph * 2 : 2 - ph * 2;                 // 0 → 1 → 0
-    t = Math.min(1, Math.max(0, (t - 0.1) / 0.8));          // hold at both ends
-    t = reduced ? Math.round(t) : 0.5 - Math.cos(Math.PI * t) / 2; // ease in-out
-    draw(t);
-    howtoAnim = requestAnimationFrame(frame);
-  };
-  cancelAnimationFrame(howtoAnim);
-  draw(0);
-  howtoAnim = requestAnimationFrame(frame);
-  dlg.showModal();
-  dlg.querySelector(".howto-close").focus();
+  stopFigure();
+  stopFigure = animateFigure(dlg.querySelector(".howto-fig"), h.poses);
+  dlg.querySelector(".howto-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) openHowto(k, Number(b.dataset.n)); };
+  const use = dlg.querySelector(".howto-use");
+  if (use) use.onclick = () => { localStorage.setItem("qsi-variant-" + k, h.variant); openHowto(k, n); render(); };
+  if (!dlg.open) { dlg.showModal(); dlg.querySelector(".howto-close").focus({ preventScroll: true }); dlg.scrollTop = 0; }
 }
-$("#howto-dialog").addEventListener("close", () => cancelAnimationFrame(howtoAnim));
+$("#howto-dialog").addEventListener("close", () => stopFigure());
 $("#howto-dialog").addEventListener("click", (e) => {
-  // tap outside the sheet closes it
+  // tap outside the sheet closes it (taps on buttons inside never do)
+  if (e.target !== e.currentTarget) return;
   const r = e.currentTarget.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
 });
@@ -857,7 +795,7 @@ view.addEventListener("click", (ev) => {
   if (b.dataset.del) { if (confirm("Delete this entry?")) deleteEntry(Number(b.dataset.del)); return; }
   if (b.dataset.hist) { state.histMode = b.dataset.hist; return render(); }
   if (b.dataset.editday) return openDayDialog(b.dataset.editday);
-  if (b.dataset.howto) return openHowto(b.dataset.howto);
+  if (b.dataset.howto) return openHowto(b.dataset.howto, b.dataset.n && Number(b.dataset.n));
   const a = b.dataset.action;
   if (a === "celebrate") return showCelebration(Number(b.dataset.week));
   if (a === "preview") return showCelebration(Math.max(1, weekNum(today())), Number(b.dataset.n));

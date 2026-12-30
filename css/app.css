@@ -237,3 +237,14 @@ dialog.howto h2 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
 dialog.howto ol { padding-left: 20px; margin: 0 0 10px; font-size: .92rem; line-height: 1.45; }
 dialog.howto ol li { margin-bottom: 4px; }
 .chips button .dot { width: 8px; height: 8px; }
+.c-mobility { --c: #8ea6ff; }
+.howto-close { position: sticky; bottom: 0; box-shadow: 0 0 0 6px #111a3d, 0 10px 0 10px #111a3d; }
+.howto-lead { margin: 0 0 6px; }
+dialog.howto h2 { margin-bottom: 8px; }
+.howto-tabs button { padding: 6px 11px; font-size: .82rem; }
+.howto-tabs button[aria-pressed="true"] { border-color: var(--c); color: var(--c); font-weight: 700; }
+.howto-fig .limbs.far { opacity: .45; filter: none; }
+.howto-fig .prop { fill: none; stroke: rgba(160,180,255,.5); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.howto-mine { color: var(--good); font-weight: 600; text-align: center; margin: 0 0 10px; }
+.howto-use { padding: 9px 16px; margin-bottom: 10px; font-size: .92rem; }
+.ex .stat .ver { text-align: right; color: var(--c); }
