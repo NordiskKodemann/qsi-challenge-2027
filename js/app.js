@@ -371,7 +371,7 @@ function exerciseCard(ex, s) {
         <h3><span class="dot"></span>${ex.name} ${doneWeek ? '<span class="done">✓ week done</span>' : ""}
           <button type="button" class="howto-btn" data-howto="${k}" aria-label="How to do ${ex.name.toLowerCase()}">ⓘ How to</button></h3>
         ${rows}
-        ${s.ph !== "after" && lastVariant(k) ? `<div class="stat"><span>Version</span><b class="ver">${esc(lastVariant(k))}</b></div>` : ""}
+        ${s.ph !== "after" ? `<div class="stat"><span>Version</span><b class="ver">${esc(versionName(k, lastVariant(k)))}</b></div>` : ""}
       </div>
       ${s.ph === "after" ? "" : `<div class="quick">
         ${[100, 50, 25, 10, 5].map((n) => `<button data-add="${k}" data-n="${n}">+${n}</button>`).join("")}
@@ -386,7 +386,7 @@ function entryRow(r, showDate = false) {
   const time = new Date(r.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
   return `<div class="entry c-${r.exercise}">
     <span class="dot"></span>
-    <span class="grow"><b>${fmt(r.reps)}</b> ${ex.name.toLowerCase()}${r.variant ? ` <span class="muted">· ${esc(r.variant)}</span>` : ""}</span>
+    <span class="grow"><b>${fmt(r.reps)}</b> ${ex.name.toLowerCase()}${r.variant ? ` <span class="muted">· ${esc(versionName(r.exercise, r.variant))}</span>` : ""}</span>
     <span class="muted small">${showDate ? niceDate(r.done_on) + " " : ""}${time}</span>
     <button data-del="${r.id}" aria-label="Delete entry">✕</button>
   </div>`;
@@ -515,7 +515,11 @@ function renderProfile() {
 // ---------------------------------------------------------------------------
 // Adding / deleting entries
 // ---------------------------------------------------------------------------
-const lastVariant = (k) => localStorage.getItem("qsi-variant-" + k) || "";
+// The first how-to version is the standard one: used until you pick another, and shown as "Basic".
+const baseVariant = (k) => HOWTO[k][0].variant;
+const lastVariant = (k) => localStorage.getItem("qsi-variant-" + k) || baseVariant(k);
+const versionName = (k, v) => (v === baseVariant(k) ? "Basic" : v);
+const MIXED = "Mixed versions"; // a corrected day total that replaces entries of several versions
 
 async function addEntry(exercise, reps, variant = lastVariant(exercise), done_on = today()) {
   reps = Math.round(Number(reps));
@@ -584,7 +588,7 @@ function openAddDialog(k) {
   $("#add-chips").innerHTML = [5, 10, 15, 20, 25, 30, 50, 111].map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("");
   $("#add-chips").onclick = (ev) => { const n = ev.target.dataset?.n; if (n) $("#add-reps").value = n; };
   const lv = lastVariant(k);
-  $("#add-variant").innerHTML = `<option value="">—</option>` + ex.variants.map((v) => `<option ${v === lv ? "selected" : ""}>${esc(v)}</option>`).join("");
+  $("#add-variant").innerHTML = ex.variants.map((v) => `<option value="${esc(v)}" ${v === lv ? "selected" : ""}>${v === baseVariant(k) ? `Basic (${esc(v.toLowerCase())})` : esc(v)}</option>`).join("");
   const t = today();
   const opts = [];
   for (let i = 0; i < 3; i++) {
@@ -773,7 +777,7 @@ function openDayDialog(day) {
     await guard(async () => {
       for (const c of changes) {
         const variants = [...new Set(state.entries.filter((r) => r.done_on === d && r.exercise === c.ex).map((r) => r.variant || ""))];
-        await api.setDayTotal(d, c.ex, c.n, variants.length === 1 ? variants[0] : lastVariant(c.ex));
+        await api.setDayTotal(d, c.ex, c.n, variants.length > 1 ? MIXED : variants.length ? variants[0] : lastVariant(c.ex));
       }
       state.entries = await api.entries();
       render();
