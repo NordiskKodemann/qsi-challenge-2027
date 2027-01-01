@@ -264,21 +264,23 @@ function drawFigure(svg, poses, i, t) {
   head.setAttribute("cx", p.head[0].toFixed(1)); head.setAttribute("cy", p.head[1].toFixed(1));
 }
 
-// Plays the poses in a loop; returns a function that stops it
-function animateFigure(svg, rawPoses) {
-  const poses = rawPoses.map(pose);
+// Plays poses in a loop: calls draw(i, t) for pose i on its way to the next (t = 0..1). Returns a function that stops it.
+function playPoses(draw, count, step) { // step = ms from one pose to the next, with a short pause at each end
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const STEP = 1600; // ms from one pose to the next, with a short pause at each end
   let id = 0;
   const t0 = performance.now();
   const frame = (now) => {
-    const x = Math.max(0, now - t0) / STEP;
+    const x = Math.max(0, now - t0) / step;
     let t = Math.min(1, Math.max(0, ((x % 1) - 0.1) / 0.8));
     t = reduced ? 0 : 0.5 - Math.cos(Math.PI * t) / 2; // ease in-out
-    drawFigure(svg, poses, Math.floor(x) % poses.length, t);
+    draw(Math.floor(x) % count, t);
     id = requestAnimationFrame(frame);
   };
-  drawFigure(svg, poses, 0, 0);
+  draw(0, 0);
   id = requestAnimationFrame(frame);
   return () => cancelAnimationFrame(id);
+}
+function animateFigure(svg, rawPoses) {
+  const poses = rawPoses.map(pose);
+  return playPoses((i, t) => drawFigure(svg, poses, i, t), poses.length, 1600);
 }

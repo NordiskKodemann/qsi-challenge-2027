@@ -499,6 +499,7 @@ function renderProfile() {
       <p>Optional gentle moves before or after your reps. They don't count as reps — they just feel good.</p>
       <div class="chips">${MOBILITY.map((m, i) => `<button type="button" data-howto="mobility" data-n="${i}">${esc(m.label)}</button>`).join("")}</div>
     </section>
+    ${flowCard()}
     <section class="card">
       <h2>Your data</h2>
       <div class="row" style="margin-top:0">
@@ -551,27 +552,28 @@ async function deleteEntry(id, silent = false) {
 // "How to" exercise guide (texts and figures live in guide.js)
 // ---------------------------------------------------------------------------
 let stopFigure = () => {};
-// k = "crunch" | "squat" | "pushup" | "mobility"; n = which version / move to show
+// k = "crunch" | "squat" | "pushup" | "mobility" | "flow"; n = which version / move to show
 function openHowto(k, n) {
-  const mob = k === "mobility", list = mob ? MOBILITY : HOWTO[k], dlg = $("#howto-dialog");
+  const flow = k === "flow", mob = flow || k === "mobility", list = flow ? FLOW : mob ? MOBILITY : HOWTO[k], dlg = $("#howto-dialog");
   const mine = mob ? "" : lastVariant(k);
   if (n === undefined) n = Math.max(0, list.findIndex((v) => v.variant === mine)); // start on the version you use
-  const h = list[n], name = mob ? "Warm-up & mobility" : `How to do ${EX[k].name.toLowerCase()}`;
+  const h = list[n], name = flow ? FLOW_NAME : mob ? "Warm-up & mobility" : `How to do ${EX[k].name.toLowerCase()}`;
   $("#howto-body").innerHTML = `
     <h2><span class="dot"></span> ${name}</h2>
     ${mob ? "" : '<p class="muted small howto-lead">Pick the version that suits you — they all count the same:</p>'}
     <div class="chips howto-tabs">${list.map((v, i) => `<button type="button" data-n="${i}" aria-pressed="${i === n}">${v.variant && v.variant === mine ? "✓ " : ""}${esc(v.label)}</button>`).join("")}</div>
-    ${FIGURE_SVG(h, esc(h.variant || h.label))}
+    ${flow ? FLOW_SVG(h) : FIGURE_SVG(h, esc(h.variant || h.label))}
     ${mob ? "" : h.variant === mine ? `<p class="small howto-mine">✓ Your + buttons log this version.</p>`
       : `<button type="button" class="btn ghost block howto-use">Use this version</button>`}
     <ol>${h.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
     <p class="small"><b>💡 Tip:</b> ${esc(h.tip)}</p>
+    ${h.look ? `<p class="small"><b>👀 Head:</b> ${esc(h.look)}</p>` : ""}
     ${h.harder ? `<p class="small"><b>🔥 Harder:</b> ${esc(h.harder)}</p>` : ""}
     ${mob ? '<p class="muted small">These moves are a bonus for your body — they are not logged as reps.</p>' : ""}
     <p class="muted small">${h.prop && h.prop !== "wall" ? "Use sturdy furniture that cannot slide. " : ""}Keep breathing, and stop if anything hurts. If you have an injury, osteoporosis, heart problems, recent surgery or other health concerns, ask a doctor or physiotherapist which version is right for you 💙</p>`;
   dlg.className = `sheet howto c-${k}`;
   stopFigure();
-  stopFigure = animateFigure(dlg.querySelector(".howto-fig"), h.poses);
+  stopFigure = flow ? animateFlow(dlg.querySelector(".howto-fig"), h) : animateFigure(dlg.querySelector(".howto-fig"), h.poses);
   dlg.querySelector(".howto-tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) openHowto(k, Number(b.dataset.n)); };
   const use = dlg.querySelector(".howto-use");
   if (use) use.onclick = () => { localStorage.setItem("qsi-variant-" + k, h.variant); openHowto(k, n); render(); };
@@ -821,6 +823,7 @@ view.addEventListener("click", (ev) => {
   if (a === "celebrate") return showCelebration(Number(b.dataset.week));
   if (a === "preview" && b.dataset.n === "finale") return showCelebration(LAST_WEEK);
   if (a === "preview") return showCelebration(Math.max(1, weekNum(today())), Number(b.dataset.n));
+  if (a === "flow") return startFlow();
   if (a === "signout") return guard(async () => { await api.signOut(); location.reload(); });
   if (a === "delete") {
     if (confirm("Delete your account and ALL your reps permanently (and any weights saved on this phone)? This cannot be undone.") &&
