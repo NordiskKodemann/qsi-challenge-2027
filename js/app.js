@@ -398,8 +398,9 @@ function renderToday() {
   const done = s.ph !== "before" && weekComplete(s.w);
   const demoPreview = isDemo ? `<section class="card small"><b>🎬 Demo: preview the Goals Achieved page</b>
     <div class="chips" style="margin-top:8px">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) =>
-      `<button type="button" data-action="preview" data-n="${n}">${n} ${n % 2 ? "Emily" : "Marttin"}</button>`).join("")}</div></section>` : "";
-  view.innerHTML = demoPreview + phaseCard(s) + (done ? `<button class="btn trophy block" data-action="celebrate" data-week="${s.w}">🏆 Week ${s.w} goals achieved — celebrate again!</button>` : "") +
+      `<button type="button" data-action="preview" data-n="${n}">${n} ${n % 2 ? "Emily" : "Marttin"}</button>`).join("")}
+      <button type="button" data-action="preview" data-n="finale">🏆 Finale</button></div></section>` : "";
+  view.innerHTML = demoPreview + phaseCard(s) + (done ? `<button class="btn trophy block" data-action="celebrate" data-week="${s.w}">${s.w === LAST_WEEK ? "🏆 Challenge complete" : `🏆 Week ${s.w} goals achieved`} — celebrate again!</button>` : "") +
     photoCard(s) + EXERCISES.map((e) => exerciseCard(e, s)).join("") +
     (s.ph === "after" ? "" : `<section class="card"><h2>Today's log</h2>
       ${todays.length ? todays.map((r) => entryRow(r)).join("") : '<p class="muted small">Nothing yet today — tap a + button above.</p>'}
@@ -638,6 +639,12 @@ const CHARACTERS = {
   },
 };
 
+// The last week ends with both of them together (clip: finale/finale-1.mp4)
+const FINALE = {
+  name: "Emily & Marttin", figure: "🏋️", props: ["🎆", "🎆"],
+  quote: [["Emily", "777 a week? I squat trainers now!"], ["Marttin", "I did NOT approve this exercise!"]],
+};
+
 function weekComplete(w) {
   if (w < 1 || w > LAST_WEEK) return false;
   const [a, b] = weekRange(w), g = weekGoal(w);
@@ -663,30 +670,35 @@ function maybeCelebrate(day) {
 
 async function showCelebration(w, forcedN) {
   // forcedN (demo preview only): pretend this is the user's Nth achieved week
-  const { who, turn } = forcedN ? { who: forcedN % 2 ? "emily" : "marttin", turn: Math.ceil(forcedN / 2) } : celebrantFor(w);
-  const c = CHARACTERS[who];
+  const finale = w === LAST_WEEK && !forcedN;
+  const { who, turn } = finale ? { who: "finale", turn: 1 } : forcedN ? { who: forcedN % 2 ? "emily" : "marttin", turn: Math.ceil(forcedN / 2) } : celebrantFor(w);
+  const c = finale ? FINALE : CHARACTERS[who];
   const [a, b] = weekRange(w), g = weekGoal(w);
-  const t = sumBy((r) => r.done_on >= a && r.done_on <= b);
-  const line = c.lines[(turn - 1) % c.lines.length];
+  const t = finale ? stats().total : sumBy((r) => r.done_on >= a && r.done_on <= b);
+  const line = finale ? "" : c.lines[(turn - 1) % c.lines.length];
+  const allGoals = finale && EXERCISES.every((e) => t[e.key] >= TOTAL_GOAL);
   const el = $("#celebrate");
   el.className = "celebrate-overlay who-" + who;
   el.innerHTML = `
     <canvas class="confetti" aria-hidden="true"></canvas>
     <div class="cel-inner">
-      <div class="cel-kicker">WEEK ${w} · GOALS ACHIEVED</div>
-      <h2 class="cel-title">You did it! 🎉</h2>
+      <div class="cel-kicker">${finale ? `${DAYS} DAYS · CHALLENGE COMPLETE` : `WEEK ${w} · GOALS ACHIEVED`}</div>
+      <h2 class="cel-title">${finale ? "You made it! 🏆" : "You did it! 🎉"}</h2>
       <div class="cel-stage" id="cel-stage">
         <div class="cel-figure"><span class="p1">${c.props[0]}</span><span class="fig">${c.figure}</span><span class="p2">${c.props[1]}</span></div>
       </div>
-      <div class="cel-who"><b>${c.name}</b> · ${c.role}</div>
-      <blockquote class="cel-quote">“${esc(line)}”</blockquote>
-      <div class="cel-stats">${EXERCISES.map((e) => `<div class="c-${e.key}"><span class="dot"></span> ${fmt(t[e.key])}<small>/${fmt(g)} ${e.name.toLowerCase()}</small></div>`).join("")}</div>
-      <button class="btn primary block" id="cel-close">Back to training 💪</button>
+      <div class="cel-who"><b>${esc(c.name)}</b>${c.role ? ` · ${c.role}` : ""}</div>
+      ${finale ? `<div class="cel-quote">${c.quote.map(([n, q]) => `<div><b>${n}:</b> “${esc(q)}”</div>`).join("")}</div>
+        ${allGoals ? `<div class="cel-gold">🥇 All ${fmt(TOTAL_GOAL)} × 3 reached!</div>` : ""}
+        <p class="cel-sub">Your reps in the whole challenge:</p>` : `<blockquote class="cel-quote">“${esc(line)}”</blockquote>`}
+      <div class="cel-stats">${EXERCISES.map((e) => `<div class="c-${e.key}"><span class="dot"></span> ${fmt(t[e.key])}<small>${finale ? "" : `/${fmt(g)} `}${e.name.toLowerCase()}</small></div>`).join("")}</div>
+      ${finale ? `<p class="cel-sub">📸 Remember your Day 100 photo — and compare it with Day 1!<br>Thank you for training together with QSI 💙</p>` : ""}
+      <button class="btn primary block" id="cel-close">${finale ? "Stronger together 🌌" : "Back to training 💪"}</button>
     </div>`;
   el.hidden = false;
   document.body.style.overflow = "hidden";
   $("#cel-close").onclick = () => { el.hidden = true; el.innerHTML = ""; document.body.style.overflow = ""; };
-  runConfetti(el.querySelector("canvas"));
+  runConfetti(el.querySelector("canvas"), finale ? 11000 : 3500);
   // Swap the placeholder for a real picture/animation if one has been uploaded
   const media = await guard(() => api.celebrationMedia(who));
   if (media && media.length && !el.hidden) {
@@ -695,7 +707,7 @@ async function showCelebration(w, forcedN) {
     if (m.video) {
       // Plays once with sound and stops on the last frame (the big finish). Tap to watch again.
       // Phones may block sound until the user taps — then it starts muted with a "Tap for sound" button.
-      stage.innerHTML = `<video src="${esc(m.url)}" playsinline preload="auto" aria-label="${c.name} celebrating"></video>
+      stage.innerHTML = `<video src="${esc(m.url)}" playsinline preload="auto" aria-label="${esc(c.name)} celebrating"></video>
         <button type="button" class="cel-sound" aria-label="Sound"></button>
         <button type="button" class="cel-replay" hidden>↻ Replay</button>`;
       const v = stage.querySelector("video"), rb = stage.querySelector(".cel-replay"), sb = stage.querySelector(".cel-sound");
@@ -721,12 +733,12 @@ async function showCelebration(w, forcedN) {
         .catch(() => start(true))
         .catch(() => (rb.hidden = false));
     } else {
-      stage.innerHTML = `<img src="${esc(m.url)}" alt="${c.name} celebrating">`;
+      stage.innerHTML = `<img src="${esc(m.url)}" alt="${esc(c.name)} celebrating">`;
     }
   }
 }
 
-function runConfetti(canvas) {
+function runConfetti(canvas, ms) { // ms = how long before it fades out
   if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ctx = canvas.getContext("2d");
   const W = (canvas.width = innerWidth), H = (canvas.height = innerHeight);
@@ -740,10 +752,10 @@ function runConfetti(canvas) {
   (function frame(now) {
     if (!canvas.isConnected) return;
     ctx.clearRect(0, 0, W, H);
-    const fade = Math.max(0, 1 - (now - t0 - 3500) / 1500);
+    const fade = Math.max(0, 1 - (now - t0 - ms) / 1500);
     ctx.globalAlpha = fade;
     for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > H + 20 && now - t0 < ms - 3500) p.y = -20; // keep it raining in the finale
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
       ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
     }
@@ -807,6 +819,7 @@ view.addEventListener("click", (ev) => {
   if (b.dataset.howto) return openHowto(b.dataset.howto, b.dataset.n && Number(b.dataset.n));
   const a = b.dataset.action;
   if (a === "celebrate") return showCelebration(Number(b.dataset.week));
+  if (a === "preview" && b.dataset.n === "finale") return showCelebration(LAST_WEEK);
   if (a === "preview") return showCelebration(Math.max(1, weekNum(today())), Number(b.dataset.n));
   if (a === "signout") return guard(async () => { await api.signOut(); location.reload(); });
   if (a === "delete") {

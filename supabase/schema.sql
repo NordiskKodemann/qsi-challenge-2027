@@ -192,7 +192,7 @@ grant execute on function public.delete_my_account()           to authenticated;
 -- ---------------------------------------------------------------------
 -- 5. Celebration pictures (Goals Achieved page) — PRIVATE bucket
 --    Upload files in Supabase dashboard -> Storage -> celebrations,
---    into the folders  emily/  and  marttin/  (webp, png, jpg, gif, mp4, webm).
+--    into the folders  emily/ , marttin/  and  finale/  (webp, png, jpg, gif, mp4, webm).
 --    Only signed-in QSI members can view them (short-lived signed links);
 --    they are never public on the internet or in the GitHub repo.
 -- ---------------------------------------------------------------------

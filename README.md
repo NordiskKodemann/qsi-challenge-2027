@@ -76,6 +76,7 @@ Ferdige, komprimerte klipp ligger i `celebration_media/ready/` (lastes **ikke** 
 3. Ferdig! Appen henter dem automatisk med lenker som bare er gyldige i 1 time, og bare for innloggede medlemmer.
 
 Rekkefølge: 1. fullførte uke = Emily klipp 1, 2. = Marttin klipp 1, 3. = Emily klipp 2 … (rullerer). Hvert klipp har sin egen replikk i `js/app.js` (`CHARACTERS`).
+Siste uke (uke 15) viser Emily og Marttin sammen: last opp `finale/finale-1.mp4` i en egen mappe **`finale`**.
 Nye klipp senere: bare last opp `emily-5.mp4` osv.
 
 ## Sikkerhet — slik er det bygget

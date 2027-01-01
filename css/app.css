@@ -262,3 +262,11 @@ dialog.howto h2 { margin-bottom: 8px; }
 .w-chart polyline { fill: none; stroke: #8ea6ff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .w-chart circle { fill: #8ea6ff; stroke: #111a3d; stroke-width: 1.5; }
 .w-chart circle.on { fill: #fff; r: 5px; }
+
+/* Finale: last week completed */
+.celebrate-overlay.who-finale { background: radial-gradient(ellipse at 50% 20%, #6b4a12 0%, #2a1a52 50%, #070b1e 100%); }
+.who-finale .cel-stage { box-shadow: 0 0 48px rgba(251,191,36,.45); border-color: rgba(251,191,36,.5); }
+.who-finale .fig { display: inline-block; animation: lift 1.2s ease-in-out infinite; }
+.who-finale .cel-quote { margin-bottom: 12px; font-size: 1rem; }
+.cel-gold { display: inline-block; background: linear-gradient(135deg, #fbbf24, #fde68a); color: #1a1030; font-weight: 700; border-radius: 20px; padding: 7px 16px; margin-bottom: 12px; }
+.cel-sub { color: var(--silver); font-size: .85rem; margin: 0 0 10px; line-height: 1.45; }
