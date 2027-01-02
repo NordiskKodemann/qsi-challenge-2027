@@ -351,18 +351,21 @@ function photoCard(s) {
   return `<section class="card photo small">📸 ${msg}<br><span class="muted">Keep it on your phone — photos are never uploaded to this app. Sharing it in the QSI global chat is up to you 💙</span></section>`;
 }
 
+// "x / goal", with x in green once the goal is reached
+const ofGoal = (n, goal) => `<span class="${n >= goal ? "goal-met" : ""}">${fmt(n)}</span> / ${fmt(goal)}`;
+
 function exerciseCard(ex, s) {
   const k = ex.key;
   const wk = s.week[k], goal = s.goalW;
   const wp = pct(wk, goal);
   const doneWeek = wk >= goal;
   const rows = s.ph === "before" ? `
-      <div class="stat"><span>Today</span><b><span class="${s.day[k] >= DAILY ? "goal-met" : ""}">${fmt(s.day[k])}</span> / ${DAILY}</b></div>
-      <div class="stat"><span>This week</span><b>${fmt(wk)} / ${fmt(goal)}</b></div>
+      <div class="stat"><span>Today</span><b>${ofGoal(s.day[k], DAILY)}</b></div>
+      <div class="stat"><span>This week</span><b>${ofGoal(wk, goal)}</b></div>
       <div class="stat"><span>Warm-up total</span><b>${fmt(s.warm[k])}</b></div>` : `
-      ${s.ph === "during" ? `<div class="stat"><span>Today</span><b><span class="${s.day[k] >= DAILY ? "goal-met" : ""}">${fmt(s.day[k])}</span> / ${DAILY}</b></div>` : ""}
-      <div class="stat"><span>${s.ph === "after" ? "Last week" : "This week"}</span><b>${fmt(wk)} / ${fmt(goal)}</b></div>
-      <div class="stat"><span>Total</span><b>${fmt(s.total[k])} / ${fmt(TOTAL_GOAL)}</b></div>
+      ${s.ph === "during" ? `<div class="stat"><span>Today</span><b>${ofGoal(s.day[k], DAILY)}</b></div>` : ""}
+      <div class="stat"><span>${s.ph === "after" ? "Last week" : "This week"}</span><b>${ofGoal(wk, goal)}</b></div>
+      <div class="stat"><span>Total</span><b>${ofGoal(s.total[k], TOTAL_GOAL)}</b></div>
       <div class="stat"><span>Total done</span><b>${pct(s.total[k], TOTAL_GOAL)}%</b></div>`;
   return `<section class="card c-${k}">
     <div class="ex">
