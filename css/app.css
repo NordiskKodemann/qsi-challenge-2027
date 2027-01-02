@@ -80,6 +80,7 @@ h1, h2, h3 { margin: 0; }
 .ex h3 { font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
 .ex .stat { display: flex; justify-content: space-between; font-size: .86rem; padding: 2px 0; }
 .ex .stat b { font-variant-numeric: tabular-nums; }
+.ex .stat .goal-met { color: var(--good); }
 .ex .done { color: var(--good); font-size: .8rem; font-weight: 600; }
 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; grid-column: 1 / -1; }
 .quick button {

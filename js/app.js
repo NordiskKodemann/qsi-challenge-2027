@@ -357,10 +357,10 @@ function exerciseCard(ex, s) {
   const wp = pct(wk, goal);
   const doneWeek = wk >= goal;
   const rows = s.ph === "before" ? `
-      <div class="stat"><span>Today</span><b>${fmt(s.day[k])} / ${DAILY}</b></div>
+      <div class="stat"><span>Today</span><b><span class="${s.day[k] >= DAILY ? "goal-met" : ""}">${fmt(s.day[k])}</span> / ${DAILY}</b></div>
       <div class="stat"><span>This week</span><b>${fmt(wk)} / ${fmt(goal)}</b></div>
       <div class="stat"><span>Warm-up total</span><b>${fmt(s.warm[k])}</b></div>` : `
-      ${s.ph === "during" ? `<div class="stat"><span>Today</span><b>${fmt(s.day[k])} / ${DAILY}</b></div>` : ""}
+      ${s.ph === "during" ? `<div class="stat"><span>Today</span><b><span class="${s.day[k] >= DAILY ? "goal-met" : ""}">${fmt(s.day[k])}</span> / ${DAILY}</b></div>` : ""}
       <div class="stat"><span>${s.ph === "after" ? "Last week" : "This week"}</span><b>${fmt(wk)} / ${fmt(goal)}</b></div>
       <div class="stat"><span>Total</span><b>${fmt(s.total[k])} / ${fmt(TOTAL_GOAL)}</b></div>
       <div class="stat"><span>Total done</span><b>${pct(s.total[k], TOTAL_GOAL)}%</b></div>`;
